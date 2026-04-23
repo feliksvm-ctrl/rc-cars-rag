@@ -65,8 +65,7 @@ with col3:
         <p>Browse visual inspiration: off-road beasts, drift builds, crawlers, and colorful track machines.</p>
     </div>
     """, unsafe_allow_html=True)
-    st.page_link("pages/4_Gallery.py", label="Open Gallery", icon="📸")
-
+    st.page_link("pages/3_Gallery.py", label="Open Gallery", icon="📸")
 st.markdown('<div class="section-title">⚡ Pit stop stats</div>', unsafe_allow_html=True)
 
 m1, m2, m3 = st.columns(3)

@@ -3,6 +3,7 @@ import html
 import numpy as np
 import streamlit as st
 from ui import apply_rc_theme
+from sklearn.feature_extraction.text import TfidfVectorizer
 
 st.set_page_config(page_title="RC Search", page_icon="🔎", layout="wide")
 apply_rc_theme()
@@ -199,14 +200,8 @@ def split_text(text: str, chunk_size: int = 300, overlap: int = 90):
 
     return chunks
 
-@st.cache_resource(show_spinner=False)
-def load_model():
-    from sentence_transformers import SentenceTransformer
-    return SentenceTransformer("all-MiniLM-L6-v2")
-
 @st.cache_resource
 def build_search_index():
-    model = load_model()
     chunk_records = []
 
     for doc in DOCUMENTS:
@@ -223,27 +218,21 @@ def build_search_index():
 
     texts = [item["text"] for item in chunk_records]
 
-    embeddings = model.encode(
-        texts,
-        normalize_embeddings=True,
-        convert_to_numpy=True,
-        show_progress_bar=False,
+    vectorizer = TfidfVectorizer(
+        stop_words="english",
+        ngram_range=(1, 2),
     )
 
-    return chunk_records, embeddings
+    matrix = vectorizer.fit_transform(texts)
+
+    return chunk_records, vectorizer, matrix
+
 
 def search_documents(query: str, top_k: int = 3):
-    model = load_model()
-    chunk_records, embeddings = build_search_index()
+    chunk_records, vectorizer, matrix = build_search_index()
 
-    query_embedding = model.encode(
-        [query],
-        normalize_embeddings=True,
-        convert_to_numpy=True,
-        show_progress_bar=False,
-    )[0]
-
-    similarities = embeddings @ query_embedding
+    query_vector = vectorizer.transform([query])
+    similarities = (matrix @ query_vector.T).toarray().ravel()
     ranked_indices = np.argsort(similarities)[::-1]
 
     unique_results = []

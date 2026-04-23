@@ -200,7 +200,6 @@ def split_text(text: str, chunk_size: int = 300, overlap: int = 90):
 
     return chunks
 
-@st.cache_resource
 def build_search_index():
     chunk_records = []
 
@@ -223,7 +222,7 @@ def build_search_index():
         ngram_range=(1, 2),
     )
 
-    matrix = vectorizer.fit_transform(texts)
+    matrix = vectorizer.fit_transform(texts).toarray()
 
     return chunk_records, vectorizer, matrix
 
@@ -231,8 +230,8 @@ def build_search_index():
 def search_documents(query: str, top_k: int = 3):
     chunk_records, vectorizer, matrix = build_search_index()
 
-    query_vector = vectorizer.transform([query])
-    similarities = (matrix @ query_vector.T).toarray().ravel()
+    query_vector = vectorizer.transform([query]).toarray()[0]
+    similarities = matrix @ query_vector
     ranked_indices = np.argsort(similarities)[::-1]
 
     unique_results = []

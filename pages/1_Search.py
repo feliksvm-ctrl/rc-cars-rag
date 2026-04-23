@@ -2,7 +2,6 @@ from pathlib import Path
 import html
 import numpy as np
 import streamlit as st
-from sentence_transformers import SentenceTransformer
 from ui import apply_rc_theme
 
 st.set_page_config(page_title="RC Search", page_icon="🔎", layout="wide")
@@ -200,8 +199,9 @@ def split_text(text: str, chunk_size: int = 300, overlap: int = 90):
 
     return chunks
 
-@st.cache_resource
+@st.cache_resource(show_spinner=False)
 def load_model():
+    from sentence_transformers import SentenceTransformer
     return SentenceTransformer("all-MiniLM-L6-v2")
 
 @st.cache_resource
